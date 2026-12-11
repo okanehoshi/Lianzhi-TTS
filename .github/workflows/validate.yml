@@ -1,0 +1,29 @@
+name: Validate Lianzhi-TTS notebook
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate notebook JSON and structure
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("Lianzhi_TTS_RVC_Colab.ipynb")
+          n = json.loads(p.read_text(encoding="utf-8"))
+          assert n.get("nbformat") == 4
+          assert n.get("cells")
+          assert any("drive.mount" in "".join(c.get("source", [])) for c in n["cells"])
+          assert any("infer-web.py" in "".join(c.get("source", [])) for c in n["cells"])
+          assert any("libmp3lame" in "".join(c.get("source", [])) for c in n["cells"])
+          print(f"OK: {len(n['cells'])} notebook cells validated")
+          PY
